@@ -89,7 +89,7 @@ class Settings(BaseSettings):
     kafka_bootstrap_servers: Union[str, List[str]] = []
     kafka_username: Optional[str] = None
     kafka_password: Optional[str] = None
-    kafka_ssal_mechanism: SASL_MECHANISM = "PLAIN"
+    kafka_sasl_mechanism: SASL_MECHANISM = "PLAIN"
 
     # Websocket settings
     pusher_app_id: Optional[str] = None

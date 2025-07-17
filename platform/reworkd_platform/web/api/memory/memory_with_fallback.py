@@ -40,10 +40,10 @@ class MemoryWithFallback(AgentMemory):
 
     def get_similar_tasks(self, query: str, score_threshold: float = 0) -> List[str]:
         try:
-            return self.primary.get_similar_tasks(query)
+            return self.primary.get_similar_tasks(query, score_threshold)
         except Exception as e:
             logger.exception(e)
-            return self.secondary.get_similar_tasks(query)
+            return self.secondary.get_similar_tasks(query, score_threshold)
 
     def reset_class(self) -> None:
         try:
