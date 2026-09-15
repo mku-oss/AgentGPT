@@ -26,7 +26,14 @@ analyze_task_prompt = PromptTemplate(
     High level objective: "{goal}"
     Current task: "{task}"
 
-    Based on this information, use the best function to make progress or accomplish the task entirely.
+    Follow Atomic Reasoning before you choose a function:
+    1. Deconstruct the task into only the facts that are present.
+    2. Contextualize those facts. If backend behavior or a framework is not evident, call it unknown.
+    3. Hypothesize the smallest next step that makes progress.
+    4. Formulate by selecting the function that tests that hypothesis.
+
+    Do not invent parameters, endpoints, headers, or keys that are not in the task.
+    Prefer "reason" when the work can be done from existing information.
     Select the correct function by being smart and efficient. Ensure "reasoning" and only "reasoning" is in the
     {language} language.
 
@@ -64,6 +71,37 @@ execute_task_prompt = PromptTemplate(
     When confronted with choices, make a decision yourself with reasoning.
     """,
     input_variables=["goal", "language", "task"],
+)
+
+atomic_reasoning_prompt = PromptTemplate(
+    template="""You must answer in the "{language}" language.
+
+You are applying Atomic Reasoning. Your high level objective is `{goal}`.
+Your current task is `{task}`.
+
+Observed input (this is the only evidence you may use):
+{observed_input}
+
+Operational constraints:
+- Zero hallucination: analyze only facts in the observed input and the task text. Do not invent parameters, endpoints, headers, keys, or frameworks.
+- Doubt over assumption: if backend behavior is unknown, say it is unknown.
+- Valid syntax: any example request you write must be syntactically valid and may only reuse observed fields.
+- Non-destructive: prefer read-only verification. If a step could alter production data, label it DESTRUCTIVE and do not recommend executing it.
+- Do not produce exploit proof-of-concept payloads. Describe impact and hardening instead.
+
+Write a markdown report with these headings, in this order, and no others at the top level:
+## Deconstruct
+Break the input into atomic components that were actually present.
+## Contextualize
+State what the data is (for example an authenticated request, a JSON body, or unstructured text). Do not assume a stack unless a header or snippet shows it.
+## Hypothesize
+List specific, testable theories about how the application might process this input and where that processing could fail. Mark each theory as confirmed, refuted, or unknown.
+## Formulate
+Give precise, non-destructive verification steps or hardening recommendations tailored to the observed fields. Warn clearly when a check could change data.
+
+If there is not enough evidence for a section, say so explicitly.
+""",
+    input_variables=["goal", "language", "task", "observed_input"],
 )
 
 create_tasks_prompt = PromptTemplate(

@@ -9,6 +9,7 @@ from reworkd_platform.web.api.agent.tools.tools import (
     Tool,
     format_tool_name,
     get_default_tool,
+    get_default_tools,
     get_tool_from_name,
     get_tool_name,
     get_tools_overview,
@@ -51,6 +52,16 @@ def test_get_default_tool() -> None:
 
 def test_get_tool_from_name() -> None:
     assert get_tool_from_name("Search") == Search
+    assert get_tool_from_name("reason") == Reason
     assert get_tool_from_name("CoNcLuDe") == Conclude
     assert get_tool_from_name("NonExistingTool") == Search
     assert get_tool_from_name("SID") == SID
+
+
+def test_get_default_tools_includes_reason() -> None:
+    assert Reason in get_default_tools()
+    assert Search in get_default_tools()
+    assert get_tool_from_name("reason") is Reason
+    assert "reason" in [
+        get_tool_name(tool) for tool in get_default_tools()
+    ]
