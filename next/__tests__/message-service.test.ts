@@ -75,3 +75,39 @@ describe("sendErrorMessage", () => {
     });
   });
 });
+
+describe("sendAnalysisMessage", () => {
+  let instance: MessageService;
+  let renderMessage: jest.Mock;
+
+  beforeEach(() => {
+    renderMessage = jest.fn((message: Message) => ({}));
+    instance = new MessageService(renderMessage);
+  });
+
+  it("should describe atomic reasoning when the reason tool is selected", () => {
+    instance.sendAnalysisMessage({
+      action: "reason",
+      arg: "cart JSON",
+      reasoning: "The request fields are already present.",
+    });
+
+    expect(renderMessage).toHaveBeenCalledWith({
+      type: "system",
+      value: "🧠 Applying Atomic Reasoning to the provided facts...",
+    });
+  });
+
+  it("should describe a search action", () => {
+    instance.sendAnalysisMessage({
+      action: "search",
+      arg: "olympicpayroll brand",
+      reasoning: "Need public information.",
+    });
+
+    expect(renderMessage).toHaveBeenCalledWith({
+      type: "system",
+      value: '🔍 Searching the web for "olympicpayroll brand"...',
+    });
+  });
+});
