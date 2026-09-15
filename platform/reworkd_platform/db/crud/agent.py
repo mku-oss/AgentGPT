@@ -28,9 +28,14 @@ class AgentCRUD(BaseCrud):
             type_=type_,
         ).save(self.session)
 
-    async def validate_task_count(self, run_id: str, type_: str) -> None:
-        if not await AgentRun.get(self.session, run_id):
+    async def get_owned_run(self, run_id: str) -> AgentRun:
+        run = await AgentRun.get(self.session, run_id)
+        if run is None or run.user_id != self.user.id:
             raise HTTPException(404, f"Run {run_id} not found")
+        return run
+
+    async def validate_task_count(self, run_id: str, type_: str) -> None:
+        await self.get_owned_run(run_id)
 
         query = select(func.count(AgentTask.id)).where(
             and_(

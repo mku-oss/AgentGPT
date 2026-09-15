@@ -1,4 +1,5 @@
 from typing import Union
+from urllib.parse import urlparse
 
 from cryptography.fernet import Fernet, InvalidToken
 
@@ -21,3 +22,26 @@ class EncryptionService:
 
 
 encryption_service = EncryptionService(settings.secret_signing_key.encode())
+
+
+def is_allowed_oauth_redirect(redirect: str, frontend_url: str) -> bool:
+    """Allow only same-origin absolute URLs or same-site relative paths."""
+    if not redirect:
+        return False
+
+    parsed = urlparse(redirect)
+    allowed = urlparse(frontend_url)
+
+    if parsed.scheme in {"javascript", "data", "vbscript"}:
+        return False
+
+    if not parsed.scheme and not parsed.netloc:
+        return redirect.startswith("/") and not redirect.startswith("//")
+
+    if parsed.scheme not in {"http", "https"}:
+        return False
+
+    return (
+        parsed.scheme == allowed.scheme
+        and parsed.netloc.lower() == allowed.netloc.lower()
+    )

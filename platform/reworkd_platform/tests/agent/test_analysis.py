@@ -2,7 +2,11 @@ import pytest
 from pydantic import ValidationError
 
 from reworkd_platform.web.api.agent.analysis import Analysis
-from reworkd_platform.web.api.agent.tools.tools import get_default_tool, get_tool_name
+from reworkd_platform.web.api.agent.tools.reason import Reason
+from reworkd_platform.web.api.agent.tools.tools import (
+    get_default_tool,
+    get_tool_name,
+)
 
 
 def test_analysis_model() -> None:
@@ -29,3 +33,12 @@ def test_analysis_model_search_non_empty_arg() -> None:
 def test_analysis_model_invalid_tool() -> None:
     with pytest.raises(ValidationError):
         Analysis(action="invalid tool name", arg="test argument", reasoning="reasoning")
+
+
+def test_analysis_model_accepts_reason_tool() -> None:
+    analysis = Analysis(
+        action=get_tool_name(Reason),
+        arg="observed checkout JSON",
+        reasoning="The facts are already in the task, so reason over them.",
+    )
+    assert analysis.action == "reason"

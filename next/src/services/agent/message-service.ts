@@ -56,6 +56,12 @@ export class MessageService {
     if (analysis.action == "code") {
       message = `💻 Writing code...`;
     }
+    if (analysis.action == "reason") {
+      message = "🧠 Applying Atomic Reasoning to the provided facts...";
+    }
+    if (analysis.action == "conclude") {
+      message = "✅ Concluding the task...";
+    }
 
     return this.sendMessage({
       type: MESSAGE_TYPE_SYSTEM,

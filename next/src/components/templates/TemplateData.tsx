@@ -17,6 +17,7 @@ import {
   FaPlaneDeparture,
   FaRegEnvelope,
   FaRegNewspaper,
+  FaSearch,
   FaShoppingCart,
   FaStarAndCrescent,
 } from "react-icons/fa";
@@ -202,6 +203,16 @@ export const TEMPLATE_DATA: TemplateModel[] = [
     promptTemplate:
       "Provide a thoughtful critique of Vincent van Gogh's 'Starry Night'. Discuss its artistic style, historical context, symbolism, and influence on later art movements.",
     placeholder: "Starry Night",
+  },
+  {
+    name: "AtomicGPT",
+    icon: <FaSearch />,
+    category: "Science and Technology",
+    description:
+      "Analyze provided source, HTTP, or JSON using Atomic Reasoning without inventing missing fields",
+    promptTemplate:
+      "Apply Atomic Reasoning to the following input. Deconstruct only the fields that are present, say when backend behavior is unknown, and recommend non-destructive verification or hardening. Do not invent endpoints, headers, or keys, and do not produce exploit payloads.\n\nGET /api/orders/123 HTTP/1.1\nHost: shop.example\nAuthorization: Bearer <redacted>\n\nAnalyze whether the order id in the path is tied to the caller using only this request.",
+    placeholder: "HTTP request or source excerpt",
   },
 ];
 

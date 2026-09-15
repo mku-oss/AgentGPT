@@ -7,6 +7,7 @@ from reworkd_platform.db.crud.oauth import OAuthCrud
 from reworkd_platform.db.crud.organization import OrganizationCrud, OrganizationUsers
 from reworkd_platform.schemas import UserBase
 from reworkd_platform.services.oauth_installers import OAuthInstaller, installer_factory
+from reworkd_platform.services.security import is_allowed_oauth_redirect
 from reworkd_platform.settings import settings
 from reworkd_platform.web.api.dependencies import get_current_user
 
@@ -29,6 +30,8 @@ async def oauth_install(
     installer: OAuthInstaller = Depends(installer_factory),
 ) -> str:
     """Install an OAuth App"""
+    if not is_allowed_oauth_redirect(redirect, settings.frontend_url):
+        raise HTTPException(status_code=400, detail="Invalid OAuth redirect")
     return await installer.install(user, redirect)
 
 
